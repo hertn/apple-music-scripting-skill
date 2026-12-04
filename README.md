@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/hertn/apple-music-scripting-skill/releases/latest"><img src="https://img.shields.io/github/v/release/hertn/apple-music-scripting-skill?style=flat&amp;labelColor=15181e&amp;color=2b6cb0" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/platform-macOS-2b6cb0?style=flat&amp;labelColor=15181e" alt="Platform: macOS">
   <img src="https://img.shields.io/badge/agent-skill-2b6cb0?style=flat&amp;labelColor=15181e" alt="Agent skill">
   <a href="https://github.com/hertn/apple-music-scripting-skill/blob/main/LICENSE"><img src="https://img.shields.io/github/license/hertn/apple-music-scripting-skill?style=flat&amp;labelColor=15181e&amp;color=blue" alt="License"></a>
