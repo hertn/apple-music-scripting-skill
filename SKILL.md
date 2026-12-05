@@ -108,14 +108,14 @@ MP3/
 │       ├── <Album> (<Year>)/          an album with more than half of its tracks in the library
 │       │   ├── 01 - <Title>.mp3
 │       │   └── 2-01 - <Title>.mp3     disc 2 of a multi-disc album
-│       └── <Artist> - <Title>.mp3     other songs sit loose in the artist folder
+│       └── <Artist> - <Title>.mp3     singles, and songs from albums with half or fewer of their tracks
 │   └── Various Artists/<Album> (<Year>)/   compilations: NN - <Artist> - <Title>.mp3
 ├── Playlists/<Playlist>.m3u8          relative paths
 └── _Not in Apple Music/               audio files Music doesn't know about
 ```
 
 - **Album folder** only when more than half of the album's numbered tracks are in the library (at least 2 songs);
-  otherwise its songs sit loose in the artist folder.
+  otherwise its songs go straight into the artist folder.
 - **Genre folder:** the folder the artist already lives in, otherwise the artist's main genre.
 - `scripts/plan_layout.py` writes this plan (moves nothing) so it can be checked first.
 - **Artist:** the album artist. Compilations use `Various Artists`, never `VA`.

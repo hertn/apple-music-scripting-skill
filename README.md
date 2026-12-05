@@ -100,18 +100,19 @@ MP3/
 │   │   ├── (What's the Story) Morning Glory (1995)/
 │   │   │   ├── 01 - Hello.mp3
 │   │   │   └── 02 - Roll With It.mp3
-│   │   └── Oasis - Whatever.mp3                       a song without enough of its album
+│   │   └── Oasis - Whatever.mp3                       a single, or a song from an album you have only a few songs of
 │   └── Various Artists/
 │       └── Britpop Anthems (1997)/
-│           └── 01 - Blur - Song 2.mp3                 compilations add the artist
+│           └── 01 - Blur - Song 2.mp3                 on compilations the file name includes the artist
 ├── Playlists/
-│   └── Road Trip.m3u8                                 relative paths, works without Music
-└── _Not in Apple Music/                               audio files Music doesn't know
+│   └── Road Trip.m3u8                                 a playlist file that other music players can open too
+└── _Not in Apple Music/                               music files that aren't in your Apple Music library
 ```
 
-- **Genre / Artist / Album (Year) / NN - Title** when more than half of the album's tracks are in
-  your library. Disc 2 of a set is `2-01 - Title.mp3`.
-- Other songs sit loose in the artist folder as `Artist - Title.mp3`.
+- An album gets its own folder, `Genre / Artist / Album (Year) / 01 - Title.mp3`, when you have
+  more than half of its songs. On a set of two CDs, the first song of CD 2 is `2-01 - Title.mp3`.
+- Singles, and songs from albums you have half or fewer of, go straight into the artist folder as
+  `Artist - Title.mp3`.
 - File names always match the tags. If a tag gets fixed, the file is renamed too.
 - Characters that FAT and exFAT drives refuse (`/ \ : * ? " < > |`) are replaced. Accents stay.
 - Songs bought in the iTunes Store stay where Music keeps them.
