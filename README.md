@@ -20,7 +20,7 @@ AI agents are good at writing JXA and AppleScript for Music.app: retagging album
 playlists, moving thousands of MP3s into a clean folder layout. Music.app is less forgiving than it
 looks. It can **silently stop saving** while still answering every script, and a force-quit then
 rolls the library back hours. This skill gives the agent the safety rules, the hard-won facts, a
-restore recipe and four small scripts, so a big cleanup doesn't end with a lost library.
+restore recipe and nine small scripts, so a big cleanup doesn't end with a lost library.
 
 It comes from a real reorganisation of a 14,000-song library, including the evening it went wrong
 and the snapshot that brought it all back.
@@ -52,14 +52,85 @@ the agent to follow it before scripting Music.app.
 
 ## Use it
 
-Ask your agent things like:
+You don't need a special command. The skill switches on by itself when you ask your agent to change
+your Music library or MP3 folder. In Claude Code you can also type `/apple-music-scripting`.
 
-- *"Retag these compilations in Music and fix the track numbers"*
-- *"Move my MP3s into Artist/Album folders and keep every playlist working"*
+Things you can say:
+
+- *"Clean up my music library"* or *"Organise my MP3 folder"*
+- *"Rename my MP3s so the file names match the songs"*
+- *"Fix the genres in Apple Music"* or *"Fix the years on my albums"*
+- *"Find album art for everything that has no cover"*
+- *"This album shows up twice in Music. Fix it."*
+- *"Find and remove duplicate songs"*
+- *"Retag these compilations and fix the track numbers"*
 - *"Put my playlists into folders by genre"*
 - *"Finder shows old playlists when I sync my iPhone. Why?"*
 - *"Music won't quit. Is it safe to force-quit?"*
 - *"Is this 'VA - Summer Hits (2022)' folder a real album or a saved playlist?"*
+
+## What happens when it runs
+
+For a full cleanup the agent works in this order, one step at a time, and asks before it deletes
+anything:
+
+1. **Snapshot** the whole library (tags, file locations, playlists, folders) so every change can be
+   undone, and keep an undo file for every batch.
+2. **Albums:** checks which folders are real albums and which are download packs or saved playlists.
+   Songs from a pack get their real album; the pack becomes a playlist.
+3. **Tags:** fixes titles, artists, albums and track numbers.
+4. **Years:** sets the first release year (only ever moves a year earlier).
+5. **Genres:** one genre per song from one fixed list, looked up per artist or album.
+6. **Album art:** finds the real cover and embeds it in each file.
+7. **Duplicates:** removes only true duplicates: same song **and** same recording. Live versions and
+   remasters stay.
+8. **Files:** renames and moves the files into the layout below and points Music at the new paths.
+9. **Albums shown twice:** fixes albums Music splits into two tiles.
+10. **Playlists:** checks every playlist and also saves it as an `.m3u8` file next to the music.
+11. **Checks** that no song is missing its file, the playlists are right, and Music actually saved.
+
+If you already have your own folder layout or naming, tell the agent and it keeps yours.
+
+## Folder layout and file names
+
+```text
+MP3/
+├── Rock/
+│   ├── Oasis/
+│   │   ├── (What's the Story) Morning Glory (1995)/
+│   │   │   ├── 01 - Hello.mp3
+│   │   │   └── 02 - Roll With It.mp3
+│   │   └── Oasis - Whatever.mp3                       a song without enough of its album
+│   └── Various Artists/
+│       └── Britpop Anthems (1997)/
+│           └── 01 - Blur - Song 2.mp3                 compilations add the artist
+├── Playlists/
+│   └── Road Trip.m3u8                                 relative paths, works without Music
+└── _Not in Apple Music/                               audio files Music doesn't know
+```
+
+- **Genre / Artist / Album (Year) / NN - Title** when more than half of the album's tracks are in
+  your library. Disc 2 of a set is `2-01 - Title.mp3`.
+- Other songs sit loose in the artist folder as `Artist - Title.mp3`.
+- File names always match the tags. If a tag gets fixed, the file is renamed too.
+- Characters that FAT and exFAT drives refuse (`/ \ : * ? " < > |`) are replaced. Accents stay.
+- Songs bought in the iTunes Store stay where Music keeps them.
+
+## Where metadata and album art come from
+
+| Source | Used for |
+|---|---|
+| [Deezer API](https://developers.deezer.com/api) | albums, tracklists, track numbers, covers (no key needed) |
+| [iTunes Search API](https://performance-partners.apple.com/search-api) | first release years, album names, covers (no key) |
+| [Discogs API](https://www.discogs.com/developers) | genres and styles, rare and regional releases, covers (free token) |
+| [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) | genres only (its titles are often wrong for tagging) |
+| [Cover Art Archive](https://coverartarchive.org/) | covers by MusicBrainz release |
+| Local record-shop sites | regional releases the databases don't have (you suggest one) |
+
+- Matches need the artist **and** the title to agree, with accents and case ignored.
+- Covers are tried in the order Deezer, Cover Art Archive, iTunes, Discogs. Songs that already have the
+  same picture are skipped, and the agent looks at each replacement before applying it.
+- Songs with no cover anywhere get one placeholder image that you choose. Nothing is made up.
 
 ## What it covers
 
@@ -73,19 +144,26 @@ Ask your agent things like:
    library; leave Store purchases alone.
 3. **Restore from a snapshot:** rebuild tracks, tags, playlists and folders in a safe order, then
    prove the result with a clean quit and a diff.
-4. **Real album or download folder:** check against Deezer, iTunes Search and Discogs before
+4. **Organising workflow:** the step order above, the folder layout, metadata and cover sources,
+   genre and duplicate rules, and the fix for albums Music shows twice.
+5. **Real album or download folder:** check against Deezer, iTunes Search and Discogs before
    turning a folder into an album.
 
 ## What's inside
 
 ```text
 apple-music-scripting-skill/
-├── SKILL.md                    # The skill: safety rules, facts, restore recipe, album check
+├── SKILL.md                    # The skill: safety rules, facts, restore recipe, organising workflow
 └── scripts/
     ├── snapshot.js             # Full library snapshot: tracks, tags, locations, playlists, folders
     ├── check_saved.sh          # When Music last saved its library
     ├── rebuild_playlist.js     # Set a playlist to exactly these songs, in order, and check it
-    └── folders.applescript     # Make folders and move playlists into them
+    ├── folders.applescript     # Make folders and move playlists into them
+    ├── apply_tags.js           # Write tag changes by persistent ID, and check each one landed
+    ├── find_covers.py          # Find a cover per album (Deezer, Cover Art Archive, iTunes, Discogs)
+    ├── set_artwork.applescript # Embed those covers in the songs
+    ├── plan_layout.py          # Plan the folder layout and file names (moves nothing)
+    └── regroup.js              # Fix an album that Music shows twice
 ```
 
 ```bash
@@ -93,6 +171,11 @@ osascript -l JavaScript scripts/snapshot.js ~/music-snapshot.json
 sh scripts/check_saved.sh
 osascript -l JavaScript scripts/rebuild_playlist.js "Road Trip" ids.json
 osascript scripts/folders.applescript folders.tsv    # lines: folder<TAB>playlist
+osascript -l JavaScript scripts/apply_tags.js changes.json    # [[persistentID, {"genre": "Britpop"}], ...]
+uv run --with pillow --with mutagen scripts/find_covers.py ~/music-snapshot.json covers/
+osascript scripts/set_artwork.applescript covers/art.tsv covers/ art-log.txt
+python3 scripts/plan_layout.py ~/music-snapshot.json /Volumes/Music/MP3 plan.json
+osascript -l JavaScript scripts/regroup.js progress.txt "Back to Black"
 ```
 
 Scripts that control Music ask for macOS Automation permission the first time.
